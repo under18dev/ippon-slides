@@ -98,6 +98,9 @@ You can combine them, as in `::center bg=blue size=2::`.
 
 With `bg=white`, the slide automatically switches to a light theme (dark text).
 
+`::wide::` alone also works on any line, as long as it stands on a line by itself (writing it below a heading does not show it as text).
+A `::wide::` inside a code fence stays as code.
+
 ## Two columns (`::right::`)
 
 The right column starts at the `::right::` line. A leading heading is placed outside (above) the columns.
