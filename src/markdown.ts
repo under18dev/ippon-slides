@@ -2,6 +2,7 @@
 //
 //   ---                       スライドの区切り
 //   ::center::                1 行目に置くとスライドの指示（center / title / wide / bg=xxx / size=1.5）
+//   ::wide::                  どの行でも、独立した 1 行なら左右の余白を詰める
 //   ::right::                 ここから右カラム（left-wide / right-wide で幅を 1.4:1 / 1:1.4 に、center で上下中央揃え）
 //   ::note::                  発表者ノート（この行以降は本番に出ず発表者ビューだけに出る）
 //   ::qr url=... caption::    URL の QR コード（SVG。caption で下に URL も出す）
@@ -488,6 +489,21 @@ export function slideLines(md: string): [number, number][] {
   })
 }
 
+/** 独立した `::wide::` 行（コードフェンス内は除く）を取り除き、あったかどうかを返す */
+function takeWideLines(body: string): { found: boolean; body: string } {
+  let found = false
+  let inFence = false
+  const kept = body.split('\n').filter((line) => {
+    if (/^```/.test(line)) inFence = !inFence
+    else if (!inFence && /^::wide::[ \t]*$/.test(line)) {
+      found = true
+      return false
+    }
+    return true
+  })
+  return { found, body: kept.join('\n') }
+}
+
 export function slide(src: string, http?: HttpMap): { section: string; note: string } {
   const classes = ['slide']
   let style = ''
@@ -517,6 +533,11 @@ export function slide(src: string, http?: HttpMap): { section: string; note: str
     }
     body = body.slice(d[0].length)
   }
+
+  // ::wide:: は 1 行目でなくても、独立した 1 行ならブロック行として効かせる（見出しの下に書いても文字として出ない）
+  const wide = takeWideLines(body)
+  if (wide.found && !classes.includes('wide')) classes.push('wide')
+  body = wide.body
 
   let html: string
   // ::right::（1:1）/ ::right left-wide::（1.4:1）/ ::right right-wide::（1:1.4）
