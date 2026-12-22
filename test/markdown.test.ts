@@ -72,6 +72,14 @@ test('コードフェンス内や段落の途中の ::wide:: はそのまま', (
   assert.match(para, /<p>foo ::wide::<\/p>/)
 })
 
+test('コードフェンス内に言語付きの ``` があっても ::wide:: を拾わない', () => {
+  const [code = ''] = parse('```md\n```ts\n::wide::\n```\n').sections
+  assert.match(code, /^<section class="slide">/)
+  assert.match(code, /<code>[^]*::wide::[^]*<\/code>/)
+  const [after = ''] = parse('```md\n```ts\n::wide::\n```\n\n::wide::\n').sections
+  assert.match(after, /^<section class="slide wide">/)
+})
+
 test('::right:: で 2 カラム、先頭の見出しはカラムの外', () => {
   const [s = ''] = parse('## 見出し\n\n- a\n\n::right::\n\nb\n').sections
   assert.match(s, /^<section class="slide"><h2>見出し<\/h2><div class="cols"><div><ul><li>a<\/li><\/ul><\/div><div><p>b<\/p><\/div><\/div>/)
