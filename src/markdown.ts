@@ -494,8 +494,16 @@ function takeWideLines(body: string): { found: boolean; body: string } {
   let found = false
   let inFence = false
   const kept = body.split('\n').filter((line) => {
-    if (/^```/.test(line)) inFence = !inFence
-    else if (!inFence && /^::wide::[ \t]*$/.test(line)) {
+    // blocks() と同じく、開きは ```lang、閉じは ``` だけの行で判定する
+    if (inFence) {
+      if (/^```\s*$/.test(line)) inFence = false
+      return true
+    }
+    if (/^```[\w-]*\s*$/.test(line)) {
+      inFence = true
+      return true
+    }
+    if (/^::wide::[ \t]*$/.test(line)) {
       found = true
       return false
     }
