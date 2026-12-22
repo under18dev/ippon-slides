@@ -694,7 +694,8 @@
     // serve のときはリモコン用 QR を手元に出す
     if (serveCfg) {
       const qr = div('')
-      qr.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:4px'
+      // ノートが長くても QR は縮ませず、右カラムの下に必ず残す
+      qr.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:4px;flex:none'
       const img = div('')
       img.style.cssText = 'background:#fff;padding:8px;border-radius:8px;width:120px;flex:none'
       img.innerHTML = serveCfg.qr
