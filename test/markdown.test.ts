@@ -39,6 +39,47 @@ test('知らない指示はただの段落', () => {
   assert.match(s, /<p>::nope::<\/p>/)
 })
 
+test('::wide:: は 1 行目に書いても、まとめて書いても指示になる', () => {
+  const [a = ''] = parse('::wide::\n\nx\n').sections
+  assert.equal(a, '<section class="slide wide"><p>x</p></section>')
+  const [b = ''] = parse('::center wide bg=blue::\n\nx\n').sections
+  assert.match(b, /^<section class="slide center wide" style="background:#0d76bc;">/)
+})
+
+test('::wide:: は見出しの下など 1 行目以外でも、独立した 1 行なら効く', () => {
+  const [s = ''] = parse('## バンジー\n\n::wide::\n\n![a](img/a.png)\n').sections
+  assert.equal(s, '<section class="slide wide"><h2>バンジー</h2><p><img src="img/a.png" alt="a"></p></section>')
+  // 1 行目と両方に書いても wide は 1 つだけ
+  const [t = ''] = parse('::wide::\n\nx\n\n::wide::\n').sections
+  assert.match(t, /^<section class="slide wide">/)
+  assert.doesNotMatch(t, /::/)
+})
+
+test('::wide:: は 2 カラムの中に書いても効き、::right right-wide:: はそのまま', () => {
+  const [s = ''] = parse('## h\n\n- a\n\n::right right-wide::\n\n::wide::\n\nb\n').sections
+  assert.equal(
+    s,
+    '<section class="slide wide"><h2>h</h2><div class="cols right-wide"><div><ul><li>a</li></ul></div><div><p>b</p></div></div></section>',
+  )
+})
+
+test('コードフェンス内や段落の途中の ::wide:: はそのまま', () => {
+  const [code = ''] = parse('## h\n\n```md\n::wide::\n```\n').sections
+  assert.match(code, /^<section class="slide">/)
+  assert.match(code, /<code>::wide::<\/code>/)
+  const [para = ''] = parse('## h\n\nfoo ::wide::\n').sections
+  assert.match(para, /^<section class="slide">/)
+  assert.match(para, /<p>foo ::wide::<\/p>/)
+})
+
+test('コードフェンス内に言語付きの ``` があっても ::wide:: を拾わない', () => {
+  const [code = ''] = parse('```md\n```ts\n::wide::\n```\n').sections
+  assert.match(code, /^<section class="slide">/)
+  assert.match(code, /<code>[^]*::wide::[^]*<\/code>/)
+  const [after = ''] = parse('```md\n```ts\n::wide::\n```\n\n::wide::\n').sections
+  assert.match(after, /^<section class="slide wide">/)
+})
+
 test('::right:: で 2 カラム、先頭の見出しはカラムの外', () => {
   const [s = ''] = parse('## 見出し\n\n- a\n\n::right::\n\nb\n').sections
   assert.match(s, /^<section class="slide"><h2>見出し<\/h2><div class="cols"><div><ul><li>a<\/li><\/ul><\/div><div><p>b<\/p><\/div><\/div>/)
