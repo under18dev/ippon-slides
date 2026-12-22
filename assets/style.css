@@ -898,6 +898,9 @@ body.overview #presenter {
 body.presenter #presenter {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  /* 行の高さを画面に収める。auto のままだと中身の高さに合わせて伸び、
+     ノートや QR が画面の外へあふれる */
+  grid-template-rows: minmax(0, 1fr);
 }
 body.presenter #deck,
 body.presenter #progress,
@@ -913,6 +916,7 @@ body.presenter #overview {
   flex-direction: column;
   gap: 18px;
   min-width: 0;
+  min-height: 0;
 }
 .pv-slot:last-child {
   opacity: 0.85;
@@ -949,8 +953,10 @@ body.presenter #overview {
   flex-direction: column;
   gap: 18px;
   min-width: 0;
+  min-height: 0;
 }
 .pv-clock {
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 16px;
@@ -967,6 +973,7 @@ body.presenter #overview {
   font-variant-numeric: tabular-nums;
 }
 .pv-controls {
+  flex: none;
   display: flex;
   gap: 10px;
 }
@@ -986,6 +993,8 @@ body.presenter #overview {
 }
 .pv-notes {
   flex: 1;
+  /* flex アイテムの min-height: auto だと中身より縮めないので、スクロールが効かない */
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 18px;
   background: #242428;
